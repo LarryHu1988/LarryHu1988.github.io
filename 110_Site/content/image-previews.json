@@ -4296,6 +4296,65 @@
       "bytes": 12648
     }
   },
+  "/poetry-picture/2026-11-28-cover.webp": {
+    "src": "/poetry-picture/previews/2026-11-28-cover.a8ffbeccb616.webp",
+    "width": 941,
+    "height": 1672,
+    "nativeWidth": 941,
+    "nativeHeight": 1672,
+    "bytes": 238326,
+    "nativeBytes": 1547828,
+    "variants": [
+      {
+        "src": "/poetry-picture/previews/2026-11-28-cover.w96.d7410fd853e9.webp",
+        "width": 96,
+        "height": 171,
+        "bytes": 6314
+      },
+      {
+        "src": "/poetry-picture/previews/2026-11-28-cover.w192.b6f79060da38.webp",
+        "width": 192,
+        "height": 341,
+        "bytes": 19950
+      },
+      {
+        "src": "/poetry-picture/previews/2026-11-28-cover.w320.1c243b1de822.webp",
+        "width": 320,
+        "height": 569,
+        "bytes": 51506
+      },
+      {
+        "src": "/poetry-picture/previews/2026-11-28-cover.w480.eb5bf2ac7e61.webp",
+        "width": 480,
+        "height": 853,
+        "bytes": 107332
+      },
+      {
+        "src": "/poetry-picture/previews/2026-11-28-cover.w640.6230d74efbfa.webp",
+        "width": 640,
+        "height": 1137,
+        "bytes": 178734
+      },
+      {
+        "src": "/poetry-picture/previews/2026-11-28-cover.w880.46bc2e9044ed.webp",
+        "width": 880,
+        "height": 1564,
+        "bytes": 300260
+      },
+      {
+        "src": "/poetry-picture/previews/2026-11-28-cover.w941.7a32a0c42978.webp",
+        "width": 941,
+        "height": 1672,
+        "bytes": 339314
+      }
+    ],
+    "thumbnail": {
+      "src": "/poetry-picture/previews/2026-11-28-cover.thumb.61635060f8b7.webp",
+      "width": 192,
+      "height": 341,
+      "bytes": 15920
+    }
+  },
   "/images/pdf-icon.png": {
     "src": "/images/previews/pdf-icon.be0a3e51c5c6.webp",
     "width": 192,
