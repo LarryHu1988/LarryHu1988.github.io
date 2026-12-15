@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/2tc4yjrep0c2f.css","style"]
+:HL["/_next/static/chunks/2s9dhlmevcmdb.css","style"]
 :HL["/fonts/ibm-plex-mono-500.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/fonts/dm-sans.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/fonts/noto-serif-sc.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
@@ -7,4 +7,4 @@
 :HL["/fonts/serif/serif-db9d760238f0.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/fonts/serif/serif-d9764f3199e7.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"IBNHg_2uWTsBQRI5JyHDZ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Q-L76F0IcCqseot2FrpXD","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
