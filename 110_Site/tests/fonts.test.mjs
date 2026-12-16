@@ -94,3 +94,17 @@ test('the homepage reuses a single verified URL across the original typeface ran
     }), 'Never combine unrelated shaping ranges');
   }
 });
+
+test('the home export places one Chinese preload after CSS without changing the body', async () => {
+  const { orderHomePreload } = await import('../tooling/home-preload.mjs');
+  const path = '/fonts/compact/home-test.woff2';
+  const font = '<link rel="preload" href="' + path + '" as="font" crossorigin="anonymous"/>';
+  const style = '<link rel="stylesheet" href="/main.css"/>';
+  const icon = '<link rel="icon" href="/favicon.svg"/>';
+  const wrap = tags => '<head>' + tags + '</head><body>' + font + '</body>';
+  const expected = wrap(icon + style + font);
+  assert.equal(orderHomePreload(wrap(font + icon + style + font), path), expected);
+  assert.equal(orderHomePreload(expected, path), expected);
+  assert.equal(orderHomePreload(wrap(font), path), wrap(font));
+  assert.equal(orderHomePreload(wrap(style), path), wrap(style));
+});
