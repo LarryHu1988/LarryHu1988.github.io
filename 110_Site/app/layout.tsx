@@ -26,8 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <link rel="preload" href="/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href={fontSubsets.home?.path ?? '/fonts/noto-serif-sc.woff2'} as="font" type="font/woff2" crossOrigin="anonymous" />
-        {fontSubsets.subsets.filter(subset => subset.critical).map(subset => <link key={subset.path} rel="preload" href={subset.home?.path ?? subset.path} as="font" type="font/woff2" crossOrigin="anonymous" />)}
+        <link rel="preload" href={fontSubsets.bundle.path} as="font" type="font/woff2" crossOrigin="anonymous" />
         <meta name="theme-color" content="#f5f3ed" />
         <noscript><style>{'img[data-responsive-managed]{display:none}'}</style></noscript>
       </head>

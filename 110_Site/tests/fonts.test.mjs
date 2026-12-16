@@ -73,3 +73,24 @@ test('homepage ranges preserve exactly the original code points without overlap'
     if (face.home) assert(face.home.bytes < (face.bytes ?? base.bytes));
   }
 });
+
+test('the homepage reuses a single verified URL across the original typeface ranges', async () => {
+  const { fontFaces } = await import('../tooling/site-fonts.mjs');
+  const { manifest, base } = checkFonts();
+  const packed = new Set(manifest.bundle.characters);
+  const faces = fontFaces(manifest, base);
+  assert(packed.size > 400);
+  assert(manifest.bundle.bytes < 256 * 1024);
+  for (const face of faces) {
+    for (const char of face.characters) {
+      assert.equal(face.path === manifest.bundle.path, packed.has(char));
+    }
+  }
+  const original = fontFaces({ ...manifest, bundle: undefined }, base);
+  for (const face of faces) {
+    assert(original.some(source => {
+      const chars = new Set(source.characters);
+      return [...face.characters].every(c => chars.has(c));
+    }), 'Never combine unrelated shaping ranges');
+  }
+});

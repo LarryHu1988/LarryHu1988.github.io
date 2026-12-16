@@ -67,7 +67,7 @@ export function unicodeRanges(characters) {
 // Partition each face, including the base, without changing its total coverage.
 export function fontFaces(manifest, base) {
   const faces = [{ path: basePath, characters: base.characters, home: manifest.home }, ...manifest.subsets];
-  return faces.flatMap(face => {
+  const ranges = faces.flatMap(face => {
     if (!face.home) return [face];
     const hot = new Set(face.home.characters);
     const rest = [...face.characters].filter(c => !hot.has(c));
@@ -75,6 +75,19 @@ export function fontFaces(manifest, base) {
       throw new Error('Invalid homepage range for ' + face.path);
     }
     return [face.home, { path: face.path, characters: rest }];
+  });
+  if (!manifest.bundle) return ranges;
+
+  // Reuse a single WOFF2 URL across the original ranges. Keep shaping boundaries
+  // intact, including the separation between Latin, CJK and punctuation.
+  const shared = new Set(manifest.bundle.characters);
+  return ranges.flatMap(face => {
+    const chars = [...face.characters];
+    const bundled = chars.filter(c => shared.has(c));
+    if (!bundled.length) return [face];
+    const rest = chars.filter(c => !shared.has(c));
+    const first = { path: manifest.bundle.path, characters: bundled };
+    return rest.length ? [first, { path: face.path, characters: rest }] : [first];
   });
 }
 
@@ -101,7 +114,10 @@ export function inspectFonts(directory = site) {
       covered.add(char);
     }
   }
-  for (const face of [manifest, ...manifest.subsets]) {
+  if (manifest.bundle && [...manifest.bundle.characters].some(c => !covered.has(c))) {
+    throw new Error('Homepage bundle contains characters outside the approved ranges');
+  }
+  for (const face of [manifest, ...manifest.subsets, { home: manifest.bundle }]) {
     const hot = face.home;
     if (!hot) continue;
     if (hot.path !== '/fonts/compact/home-' + hot.sha256.slice(0, 12) + '.woff2' ||
