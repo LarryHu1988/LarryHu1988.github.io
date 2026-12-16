@@ -3,6 +3,17 @@ import fontManifest from '../content/font-subsets.json';
 
 const sample = '跳跃者翻张封雪国土啊深诗情画意。';
 
+test('the homepage fetches exactly three local fonts including one shared Chinese bundle', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', request => {
+    if (request.resourceType() === 'font') fonts.push(request.url());
+  });
+  await page.goto('/');
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const expected = ['/fonts/dm-sans.woff2', '/fonts/ibm-plex-mono-500.woff2', fontManifest.bundle.path];
+  expect(fonts.sort()).toEqual(expected.map(path => new URL(path, page.url()).href).sort());
+});
+
 test('Chinese serif text loads locally at real weights without changing the selected design', async ({ page }) => {
   const foreign: string[] = [];
   page.on('request', request => { if (/fonts\.(googleapis|gstatic)\.com/.test(request.url())) foreign.push(request.url()); });
@@ -22,11 +33,13 @@ test('Chinese serif text loads locally at real weights without changing the sele
   await expect(page.locator('.collection-heading h1')).toHaveCSS('font-weight', '500');
   await expect(page.locator('.flow-caption h2')).toHaveCSS('font-weight', '500');
   expect(foreign).toEqual([]);
-  const requests = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /\/fonts\/serif\//.test(entry.name)).map(entry => entry.name));
-  expect(requests.length).toBeGreaterThan(0);
+  const requests = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /\/fonts\/(serif|compact)\//.test(entry.name)).map(entry => entry.name));
+  expect(requests).toContain(new URL(fontManifest.bundle.path, page.url()).href);
   const rendered = await page.locator('body').innerText();
   for (const request of requests) {
-    const subset = fontManifest.subsets.find(subset => subset.path === new URL(request).pathname)!;
+    const path = new URL(request).pathname;
+    if (path === fontManifest.bundle.path) continue;
+    const subset = fontManifest.subsets.find(item => item.path === path || item.home?.path === path)!;
     expect(subset).toBeTruthy();
     expect(subset.critical || [...subset.characters].some(char => rendered.includes(char)), 'Only a global preload or a pack needed by actual page text may load').toBe(true);
   }
