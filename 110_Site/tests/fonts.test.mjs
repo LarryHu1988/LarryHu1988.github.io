@@ -60,3 +60,16 @@ test('publishing refuses a new missing character instead of silently mixing in a
     assert.throws(() => checkFonts(fixture), /missing.*fonts:sync/);
   } finally { rmSync(fixture, { recursive: true, force: true }); }
 });
+
+test('homepage ranges preserve exactly the original code points without overlap', async () => {
+  const { fontFaces } = await import('../tooling/site-fonts.mjs');
+  const { manifest, base, covered } = checkFonts();
+  const faces = fontFaces(manifest, base);
+  const points = faces.flatMap(face => [...face.characters]);
+  assert.equal(points.length, covered.size);
+  assert.deepEqual(new Set(points), covered);
+  assert(faces.some(face => face.path.startsWith('/fonts/compact/')));
+  for (const face of [manifest, ...manifest.subsets]) {
+    if (face.home) assert(face.home.bytes < (face.bytes ?? base.bytes));
+  }
+});
