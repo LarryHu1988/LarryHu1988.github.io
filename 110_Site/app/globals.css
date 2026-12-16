@@ -210,6 +210,8 @@ svg { flex-shrink: 0; }
 .back-top svg { transform: rotate(-90deg); width: 14px; }
 .footer-bottom { border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 20px; color: var(--muted); font-size: 9px; }
 .footer-bottom a { display: flex; align-items: center; gap: 7px; }
+.footer-icp { text-align: center; padding: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.footer-icp a:hover, .footer-icp a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .footer-bottom svg { width: 11px; height: 11px; }
 
 .reading-page { max-width: 940px; padding-top: 45px; padding-bottom: 70px; }

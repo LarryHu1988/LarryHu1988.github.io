@@ -45,5 +45,6 @@ export function SiteFooter() {
   return <footer className="site-footer shell">
     <div className="footer-top"><Link className="footer-signature" href="/">{traditional ? '滴水龍雨工作室' : '滴水龙雨工作室'}<span>LARRY STUDIO</span></Link><p>{traditional ? '生活有跡，創作有聲。' : '生活有迹，创作有声。'}<br /><span>A little code. A little poetry.</span></p><a className="back-top" href="#main" aria-label="回到顶部"><Arrow /><span>BACK TO TOP</span></a></div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} Lawrence Hu</span><span>{traditional ? '寫於生活，做於熱愛。' : '写于生活，做于热爱。'}</span><a href="https://github.com/LarryHu1988" target="_blank" rel="noreferrer">GitHub <Arrow diagonal /></a></div>
+    <div className="footer-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">沪ICP备2026010993号-5</a></div>
   </footer>;
 }
