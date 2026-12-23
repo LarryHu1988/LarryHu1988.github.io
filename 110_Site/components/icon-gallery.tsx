@@ -2,16 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import apps from '@/content/icon-gallery.json';
+import series from '@/content/icon-series.json';
+import initial from '@/content/icon-initial.json';
 import { useLanguage } from './language';
-
-const series = [
-  { id: 'glosspop', name: '晶彩', english: 'GlossPop' },
-  { id: 'creampop', name: '奶糖', english: 'CreamPop' },
-  { id: 'objectcraft', name: '匠物', english: 'ObjectCraft' },
-  { id: 'pocketobjects', name: '小物', english: 'PocketObjects' },
-  { id: 'iceglass', name: '冰透', english: 'IceGlass' },
-  { id: 'category-miniatures', name: '微景', english: 'Category Miniatures' },
-] as const;
 
 type Series = (typeof series)[number];
 type IconApp = (typeof apps)[number];
@@ -21,15 +14,43 @@ function normalizeName(name: string) {
   return name.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 }
 
-function Preview({ app, collection, alt = '', eager = false }: {
+const initialIcons: Record<string, string> = initial;
+
+function Preview({ app, collection, alt = '', eager = false, detail = false }: {
   app: IconApp;
   collection: Series;
   alt?: string;
   eager?: boolean;
+  detail?: boolean;
 }) {
+  const key = collection.id + '/' + app.id;
+  const original = '/icon-gallery/' + key + '.webp';
+  const preview = '/images/icons/' + key + '.webp';
+  const inline = initialIcons[key];
+  const target = detail ? original : preview;
+  const [loaded, setLoaded] = useState('');
+  const [failed, setFailed] = useState('');
+  const fallback = detail ? preview : original;
+
+  // Keep the embedded image in place until a sharper version has actually loaded.
+  useEffect(() => {
+    if (!inline) return;
+    const image = new Image();
+    image.fetchPriority = eager ? 'high' : 'low';
+    image.onload = () => setLoaded(new URL(image.src).pathname);
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = fallback;
+    };
+    image.src = target;
+    return () => { image.onload = image.onerror = null; };
+  }, [inline, target, fallback, eager]);
+
+  const ready = loaded === target || loaded === fallback;
   return (
     <img
-      src={`/icon-gallery/${collection.id}/${app.id}.webp`}
+      src={inline ? (ready ? loaded : inline) : (failed === target ? fallback : target)}
+      onError={() => setFailed(target)}
       alt={alt}
       width={288}
       height={288}
@@ -42,7 +63,7 @@ function Preview({ app, collection, alt = '', eager = false }: {
 
 export function IconGallery() {
   const { traditional } = useLanguage();
-  const [view, setView] = useState<View>('glosspop');
+  const [view, setView] = useState<View>(series[0].id);
   const [query, setQuery] = useState('');
   const [selectedApp, setSelectedApp] = useState<IconApp | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -223,7 +244,7 @@ export function IconGallery() {
             <ul className="icon-detail-grid">
               {series.map(collection => (
                 <li key={collection.id} data-series={collection.id}>
-                  <Preview app={selectedApp} collection={collection} eager />
+                  <Preview app={selectedApp} collection={collection} detail eager />
                   <span className="icon-app-label">{collection.name}</span>
                   <span className="icon-app-english" lang="en">{collection.english}</span>
                 </li>

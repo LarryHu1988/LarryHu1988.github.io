@@ -122,7 +122,7 @@ test('language preference survives reload and navigation', async ({ page }) => {
 });
 
 test('product pages and legal routes remain available', async ({ request }) => {
-  for (const path of ['/simpleworth/', '/simpleworth/support/', '/simpleworth/privacy/', '/keepfit/', '/keepfit/support/', '/keepfit/privacy/']) {
+  for (const path of ['/simpleworth/', '/simpleworth/support/', '/simpleworth/privacy/', '/keepfit/', '/keepfit/support/', '/keepfit/privacy/', '/PDFLibrarian/', '/PDFLibrarian/support/', '/PDFLibrarian/privacy-policy/']) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
   }

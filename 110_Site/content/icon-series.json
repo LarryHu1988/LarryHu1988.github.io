@@ -1,0 +1,32 @@
+[
+  {
+    "id": "glosspop",
+    "name": "晶彩",
+    "english": "GlossPop"
+  },
+  {
+    "id": "creampop",
+    "name": "奶糖",
+    "english": "CreamPop"
+  },
+  {
+    "id": "objectcraft",
+    "name": "匠物",
+    "english": "ObjectCraft"
+  },
+  {
+    "id": "pocketobjects",
+    "name": "小物",
+    "english": "PocketObjects"
+  },
+  {
+    "id": "iceglass",
+    "name": "冰透",
+    "english": "IceGlass"
+  },
+  {
+    "id": "category-miniatures",
+    "name": "微景",
+    "english": "Category Miniatures"
+  }
+]

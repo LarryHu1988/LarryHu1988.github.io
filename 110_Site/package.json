@@ -20,8 +20,9 @@
     "fonts:check": "node tooling/sync-fonts.mjs --check",
     "test": "playwright test --config tests/playwright.config.ts",
     "test:tooling": "node --test tests/*.test.mjs",
+    "check:links": "python3 tooling/check-links.py",
     "check:repository": "node tooling/check-repository.mjs",
-    "deploy": "npm run build && node tooling/deploy-pages-api.mjs --verify"
+    "deploy": "npm run build && npm run check:links && node tooling/deploy-pages-api.mjs --verify"
   },
   "dependencies": {
     "exifr": "7.1.3",

@@ -15,13 +15,14 @@ def generate(source, public_path, manifest):
     with Image.open(source) as native:
         image = ImageOps.exif_transpose(native).convert('RGBA' if 'A' in native.getbands() else 'RGB')
         width, height = image.size
-        if width == height:
+        if public_path.startswith('/poetry-picture/'):
+            pass  # Retain the native dimensions of landscape covers too.
+        elif width == height:
             image.thumbnail((192, 192), Image.Resampling.LANCZOS)
         elif height > width * 2:
             image.thumbnail((880, 1912), Image.Resampling.LANCZOS)
         elif width > height:
             image.thumbnail((1600, 1000), Image.Resampling.LANCZOS)
-        # Poetry already fits a high-density cover; retain all native pixels in its preview.
         settings = f'clear-1:{image.width}x{image.height}:q92'
         digest = hashlib.sha256(original + settings.encode()).hexdigest()[:12]
         target = source.parent / 'previews' / f'{source.stem}.{digest}.webp'
