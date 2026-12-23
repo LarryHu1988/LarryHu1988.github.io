@@ -5712,6 +5712,77 @@
       "bytes": 23920
     }
   },
+  "/poetry-picture/2026-12-22-cover.webp": {
+    "src": "/poetry-picture/previews/2026-12-22-cover.d71b0cb6c57f.webp",
+    "width": 1500,
+    "height": 1000,
+    "nativeWidth": 1536,
+    "nativeHeight": 1024,
+    "bytes": 306898,
+    "nativeBytes": 1734876,
+    "variants": [
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w96.effdefe0011e.webp",
+        "width": 96,
+        "height": 64,
+        "bytes": 3352
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w192.1766e19724e0.webp",
+        "width": 192,
+        "height": 128,
+        "bytes": 11036
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w319.fc3e10c489cb.webp",
+        "width": 319,
+        "height": 213,
+        "bytes": 28964
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w480.3a559331ca69.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 59532
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w640.5373b3706d43.webp",
+        "width": 640,
+        "height": 427,
+        "bytes": 99898
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w880.ff9d8db825a7.webp",
+        "width": 880,
+        "height": 587,
+        "bytes": 174594
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w960.8a949179fe54.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 200666
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w1279.4e9f6af2869a.webp",
+        "width": 1279,
+        "height": 853,
+        "bytes": 329060
+      },
+      {
+        "src": "/poetry-picture/previews/2026-12-22-cover.w1536.f2ee3c159a66.webp",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 452888
+      }
+    ],
+    "thumbnail": {
+      "src": "/poetry-picture/previews/2026-12-22-cover.thumb.e5b5749b4796.webp",
+      "width": 192,
+      "height": 128,
+      "bytes": 9382
+    }
+  },
   "/images/pdf-icon.png": {
     "src": "/images/previews/pdf-icon.be0a3e51c5c6.webp",
     "width": 192,
