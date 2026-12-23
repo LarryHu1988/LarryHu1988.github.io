@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { IconGallery } from '@/components/icon-gallery';
 import './icon-gallery.css';
 import './icon-views.css';
+import './icon-sheets.css';
 
 export const metadata: Metadata = {
   title: '雨藏万象 · 图标展',

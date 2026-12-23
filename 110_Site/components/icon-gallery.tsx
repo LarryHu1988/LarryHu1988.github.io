@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import apps from '@/content/icon-gallery.json';
 import series from '@/content/icon-series.json';
-import initial from '@/content/icon-initial.json';
+import sheets from '@/content/icon-sheets.json';
 import { useLanguage } from './language';
 
 type Series = (typeof series)[number];
@@ -13,71 +13,71 @@ function normalizeName(name: string) {
   return name.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 }
 
-const initialIcons: Record<string, string> = initial;
+const atlas: Record<string, string> = sheets.atlas;
 
-function Preview({ app, collection, alt = '', eager = false, detail = false }: {
+function Tile({ app, collection, alt = '', sample = false, original = false, legacy = false }: {
   app: IconApp;
   collection: Series;
   alt?: string;
-  eager?: boolean;
-  detail?: boolean;
+  sample?: boolean;
+  original?: boolean;
+  legacy?: boolean;
 }) {
-  const key = collection.id + '/' + app.id;
-  const original = '/icon-gallery/' + key + '.webp';
-  const preview = '/images/icons/' + key + '.webp';
-  const [loaded, setLoaded] = useState('');
-  const ref = useRef<HTMLImageElement>(null);
+  const [failed, setFailed] = useState(false);
+  if (original && !failed) {
+    return <img src={'/icon-gallery/' + collection.id + '/' + app.id + '.webp'}
+      width={288} height={288} alt={alt} draggable={false} onError={() => setFailed(true)} />;
+  }
+  if (legacy) {
+    return <img className="icon-tile" src={'/images/icons/' + collection.id + '/' + app.id + '.webp'}
+      width={192} height={192} alt={alt} draggable={false} loading="lazy" />;
+  }
+  return <span className="icon-tile" role="img" aria-label={alt || collection.name}
+    data-sheet={sample ? series[0].id : collection.id}
+    data-icon={sample ? 'sample-' + collection.id : app.id} />;
+}
 
-  // A cell always has its own embedded preview. Only request sharper images
-  // for visible cells, and never replace a working image with a failed one.
+function useIconSheets() {
+  const exhibit = useRef<HTMLElement>(null);
+  const [legacy, setLegacy] = useState(false);
+  const pending = useRef(new Map<string, HTMLImageElement>());
+  function load(id: string) {
+    if (legacy) return;
+    if (id === 'compare') {
+      Object.keys(atlas).forEach(load);
+      return;
+    }
+    if (!atlas[id] || pending.current.has(id)) return;
+    const image = new Image();
+    pending.current.set(id, image);
+    image.src = atlas[id];
+    image.decode().then(() => {
+      // Change the whole series in one paint. Keep the CSS fallback on error.
+      exhibit.current?.style.setProperty('--sheet-' + id, 'url("' + image.src + '")');
+    }).catch(() => pending.current.delete(id));
+  }
   useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    let observer: IntersectionObserver | undefined;
-    let image: HTMLImageElement | undefined;
-    function upgrade() {
-      observer?.disconnect();
-      const request = new Image();
-      image = request;
-      request.fetchPriority = eager ? 'high' : 'auto';
-      request.onload = () => setLoaded(request.src);
-      request.onerror = () => {
-        request.onerror = null;
-        request.src = detail ? preview : original;
-      };
-      request.src = detail ? original : preview;
-    }
-    if (eager || !('IntersectionObserver' in window)) upgrade();
-    else {
-      observer = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) upgrade();
-      }, { rootMargin: '400px' });
-      observer.observe(node);
-    }
-    return () => {
-      observer?.disconnect();
-      if (image) image.onload = image.onerror = null;
-    };
-  }, [detail, eager, original, preview]);
+    // Older browsers without AVIF support can still display the WebP set.
+    const sample = exhibit.current?.querySelector('.icon-sample .icon-tile');
+    const src = sample && getComputedStyle(sample).backgroundImage;
+    const probe = new Image();
+    probe.onerror = () => setLegacy(true);
+    if (src?.startsWith('url("')) probe.src = src.slice(5, -2);
 
-  return (
-    <img
-      ref={ref}
-      src={loaded || initialIcons[key]}
-      onError={() => setLoaded('')}
-      alt={alt}
-      width={288}
-      height={288}
-      decoding="async"
-      draggable={false}
-    />
-  );
+    // Read the native selection in case the visitor switched before hydration.
+    const selected = exhibit.current?.querySelector<HTMLInputElement>('input[name="icon-view"]:checked');
+    if (selected) load(selected.value);
+    return () => { probe.onerror = null; };
+  }, []);
+  return { exhibit, load, legacy };
 }
 
 export function IconGallery() {
   const { traditional } = useLanguage();
+  const { exhibit, load, legacy } = useIconSheets();
   const [query, setQuery] = useState('');
   const [selectedApp, setSelectedApp] = useState<IconApp | null>(null);
+  const [originals, setOriginals] = useState<IconApp | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const appDialog = useRef<HTMLDialogElement>(null);
   const dialogTrigger = useRef<HTMLButtonElement>(null);
@@ -91,9 +91,18 @@ export function IconGallery() {
   const appName = (app: IconApp) => traditional ? app.traditional : app.name;
 
   useEffect(() => {
-    if (selectedApp && appDialog.current && !appDialog.current.open) {
-      appDialog.current.showModal();
-    }
+    if (!selectedApp) return;
+    if (!appDialog.current?.open) appDialog.current?.showModal();
+    let active = true;
+    // Keep the six previews visible until all original images are ready.
+    Promise.all(series.map(collection => {
+      const image = new Image();
+      image.src = '/icon-gallery/' + collection.id + '/' + selectedApp.id + '.webp';
+      return image.decode();
+    })).then(() => {
+      if (active) setOriginals(selectedApp);
+    }).catch(() => { /* Retain the complete set of sheet previews. */ });
+    return () => { active = false; };
   }, [selectedApp]);
 
   function openComparison(app: IconApp, trigger: HTMLButtonElement) {
@@ -103,11 +112,19 @@ export function IconGallery() {
 
   function closeComparison() {
     setSelectedApp(null);
+    setOriginals(null);
     dialogTrigger.current?.focus({ preventScroll: true });
   }
 
   return (
-    <main id="main" className="icon-exhibit shell">
+    <main id="main" className="icon-exhibit shell" ref={exhibit}
+      onChange={event => {
+        if (event.target instanceof HTMLInputElement && event.target.name === 'icon-view') load(event.target.value);
+      }}
+      onPointerOver={event => {
+        const label = (event.target as Element).closest<HTMLLabelElement>('label[for^="view-"]');
+        if (label && label.htmlFor !== 'view-compare') load(label.htmlFor.slice(5));
+      }}>
       <section className="icon-intro" aria-labelledby="icon-title">
         <div className="icon-intro-copy">
           <p className="icon-kicker"><span /> ICON COLLECTION</p>
@@ -123,7 +140,7 @@ export function IconGallery() {
           <div className="icon-sample-art">
             {series.map(collection => (
               <label className="icon-sample-cell" htmlFor={`view-${collection.id}`} key={collection.id} data-series={collection.id}>
-                <Preview app={apps[0]} collection={collection} alt={`${collection.name}${appName(apps[0])}`} eager />
+                <Tile legacy={legacy} app={apps[0]} collection={collection} alt={`${collection.name}${appName(apps[0])}`} sample />
               </label>
             ))}
           </div>
@@ -224,7 +241,7 @@ export function IconGallery() {
                         aria-haspopup="dialog"
                         onClick={event => openComparison(app, event.currentTarget)}
                       >
-                        <Preview app={app} collection={collection} alt={`${collection.name}${appName(app)}`} />
+                        <Tile legacy={legacy} app={app} collection={collection} alt={`${collection.name}${appName(app)}`} />
                       </button>
                     </td>
                   ))}
@@ -235,6 +252,7 @@ export function IconGallery() {
         )}
       </section>
 
+      <link rel="stylesheet" href={sheets.fallback} fetchPriority="low" />
       <dialog className="icon-detail" ref={appDialog} aria-labelledby="icon-detail-title" onClose={closeComparison}>
         {selectedApp && (
           <>
@@ -250,7 +268,7 @@ export function IconGallery() {
             <ul className="icon-detail-grid">
               {series.map(collection => (
                 <li key={collection.id} data-series={collection.id}>
-                  <Preview key={selectedApp.id} app={selectedApp} collection={collection} detail eager />
+                  <Tile key={selectedApp.id} app={selectedApp} collection={collection} legacy={legacy} original={originals === selectedApp} />
                   <span className="icon-app-label">{collection.name}</span>
                   <span className="icon-app-english" lang="en">{collection.english}</span>
                 </li>

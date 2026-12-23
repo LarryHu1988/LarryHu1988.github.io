@@ -1,0 +1,11 @@
+{
+  "first": "/images/icons/glosspop-584f8463ca89.avif",
+  "atlas": {
+    "creampop": "/images/icons/creampop-e77ab0338843.avif",
+    "objectcraft": "/images/icons/objectcraft-c5fd7737dc4e.avif",
+    "pocketobjects": "/images/icons/pocketobjects-7b2d8c90f854.avif",
+    "iceglass": "/images/icons/iceglass-a548141f888b.avif",
+    "category-miniatures": "/images/icons/category-miniatures-180808831447.avif"
+  },
+  "fallback": "/icon-fallback-c3146c65a057.css"
+}
